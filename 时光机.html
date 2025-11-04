@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时光旅行机</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .time-machine {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .portal {
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            border: 2px solid rgba(255,255,255,0.3);
+            animation: rotate 20s linear infinite;
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .timeline-item {
+            transition: all 0.3s ease;
+        }
+        .timeline-item:hover {
+            transform: translateX(10px);
+            background: rgba(255,255,255,0.1);
+        }
+        .year-display {
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+    </style>
+</head>
+<body class="time-machine text-white">
+    <!-- 导航栏 -->
+    <nav class="bg-black bg-opacity-50 backdrop-blur-lg p-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold"><i class="fas fa-clock mr-2"></i>时光旅行机</h1>
+            <div class="space-x-4">
+                <button class="hover:text-blue-300 transition"><i class="fas fa-home mr-1"></i>首页</button>
+                <button class="hover:text-blue-300 transition"><i class="fas fa-history mr-1"></i>历史</button>
+                <button class="hover:text-blue-300 transition"><i class="fas fa-cog mr-1"></i>设置</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 时间机器控制面板 -->
+        <div class="grid md:grid-cols-2 gap-8 mb-12">
+            <div class="bg-black bg-opacity-30 backdrop-blur-lg rounded-2xl p-6">
+                <h2 class="text-2xl font-bold mb-6"><i class="fas fa-sliders-h mr-2"></i>时间控制面板</h2>
+                
+                <!-- 年份选择器 -->
+                <div class="mb-6">
+                    <label class="block mb-2">目标年份</label>
+                    <div class="flex items-center space-x-4">
+                        <input type="range" min="1900" max="2025" value="2025" 
+                               class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                               id="yearSlider">
+                        <span class="text-3xl font-bold year-display" id="currentYear">2025</span>
+                    </div>
+                </div>
+
+                <!-- 时间旅行按钮 -->
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <button class="bg-blue-600 hover:bg-blue-700 py-3 rounded-lg transition transform hover:scale-105">
+                        <i class="fas fa-forward mr-2"></i>前往未来
+                    </button>
+                    <button class="bg-purple-600 hover:bg-purple-700 py-3 rounded-lg transition transform hover:scale-105">
+                        <i class="fas fa-backward mr-2"></i>回到过去
+                    </button>
+                </div>
+
+                <!-- 能量指示器 -->
+                <div class="mb-6">
+                    <div class="flex justify-between mb-2">
+                        <span>时间能量</span>
+                        <span>85%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-3">
+                        <div class="bg-green-500 h-3 rounded-full" style="width: 85%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 时间门户 -->
+            <div class="flex items-center justify-center">
+                <div class="portal w-64 h-64 rounded-full flex items-center justify-center">
+                    <div class="text-center">
+                        <div class="text-4xl font-bold mb-2" id="portalYear">2025</div>
+                        <div class="text-sm opacity-80">时间坐标已锁定</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 历史时间线 -->
+        <div class="bg-black bg-opacity-30 backdrop-blur-lg rounded-2xl p-6">
+            <h2 class="text-2xl font-bold mb-6"><i class="fas fa-stream mr-2"></i>历史时间线</h2>
+            
+            <div class="space-y-4" id="timeline">
+                <!-- 时间线项目将通过JavaScript动态生成 -->
+            </div>
+        </div>
+
+        <!-- 统计面板 -->
+        <div class="grid md:grid-cols-3 gap-6 mt-8">
+            <div class="bg-black bg-opacity-30 backdrop-blur-lg rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold text-blue-400">156</div>
+                <div class="text-sm opacity-80">已访问年份</div>
+            </div>
+            <div class="bg-black bg-opacity-30 backdrop-blur-lg rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold text-green-400">2,847</div>
+                <div class="text-sm opacity-80">历史事件</div>
+            </div>
+            <div class="bg-black bg-opacity-30 backdrop-blur-lg rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold text-purple-400">98%</div>
+                <div class="text-sm opacity-80">时间稳定性</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 时间控制功能
+        const yearSlider = document.getElementById('yearSlider');
+        const currentYear = document.getElementById('currentYear');
+        const portalYear = document.getElementById('portalYear');
+        const timeline = document.getElementById('timeline');
+
+        // 历史事件数据
+        const historicalEvents = [
+            { year: 1969, event: "阿波罗11号登月", type: "科技" },
+            { year: 1989, event: "万维网诞生", type: "科技" },
+            { year: 2007, event: "第一代iPhone发布", type: "科技" },
+            { year: 1991, event: "Linux内核发布", type: "科技" },
+            { year: 1945, event: "联合国成立", type: "政治" },
+            { year: 2001, event: "Wikipedia上线", type: "文化" }
+        ];
+
+        yearSlider.addEventListener('input', function() {
+            const year = this.value;
+            currentYear.textContent = year;
+            portalYear.textContent = year;
+            updateTimeline(year);
+        });
+
+        function updateTimeline(targetYear) {
+            timeline.innerHTML = '';
+            
+            // 筛选接近目标年份的事件
+            const relevantEvents = historicalEvents
+                .filter(event => Math.abs(event.year - targetYear) <= 30)
+                .sort((a, b) => Math.abs(a.year - targetYear) - Math.abs(b.year - targetYear));
+
+            relevantEvents.forEach(event => {
+                const eventElement = document.createElement('div');
+                eventElement.className = 'timeline-item bg-black bg-opacity-20 p-4 rounded-lg cursor-pointer';
+                eventElement.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <span class="font-bold text-blue-300">${event.year}</span>
+                            <span class="ml-4">${event.event}</span>
+                        </div>
+                        <span class="bg-${getTypeColor(event.type)}-600 px-2 py-1 rounded text-xs">
+                            ${event.type}
+                        </span>
+                    </div>
+                `;
+                timeline.appendChild(eventElement);
+            });
+        }
+
+        function getTypeColor(type) {
+            const colors = {
+                '科技': 'blue',
+                '政治': 'red', 
+                '文化': 'green'
+            };
+            return colors[type] || 'gray';
+        }
+
+        // 初始化时间线
+        updateTimeline(2025);
+    </script>
+</body>
+</html>
+<code_end>
+
+<code_start>
+project_name=时光机网页
+filename=style.css
+title=时光机样式文件
+entrypoint=false
+runnable=false
+project_final_file=false
+>
+/* 时光机主题样式扩展 */
+.time-machine {
+    position: relative;
+    overflow-x: hidden;
+}
+
+.time-machine::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%,
+        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 50%,
+        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.3) 100%;
+    animation: nebula 20s ease-in-out infinite alternate;
+}
+
+@keyframes nebula {
+    0% {
+        background-position: 0% 0%;
+    }
+    100% {
+        background-position: 100% 100%;
+    }
+}
+
+.portal-glow {
+    box-shadow: 
+        0 0 60px rgba(59, 130, 246, 0.5),
+        0 0 100px rgba(139, 92, 246, 0.3),
+        inset 0 0 80px rgba(255, 255, 255, 0.1);
+}
+
+.timeline-connector {
+    position: relative;
+}
+
+.timeline-connector::before {
+    content: '';
+    position: absolute;
+    left: -20px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent, rgba(59, 130, 246, 0.5), transparent);
+}
+
+/* 响应式设计优化 */
+@media (max-width: 768px) {
+    .portal {
+        width: 200px;
+        height: 200px;
+    }
+    
+    .year-display {
+        font-size: 1.5rem;
+    }
+}
+
+/* 加载动画 */
+.loading-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* 时间旅行特效 */
+.time-travel-effect {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, #667eea, #764ba2, #f093fb);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1000;
+    animation: travel 1.5s ease-out;
+}
+
+@keyframes travel {
+    0% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    50% {
+        opacity: 0.8;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.2);
+    }
+}
+<code_end>
+
+<code_start>
+project_name=时光机网页
+filename=script.js
+title=时光机交互功能
+entrypoint=false
+runnable=false
+project_final_file=false
+>
+// 时光机核心功能
+class TimeMachine {
+    constructor() {
+        this.currentYear = 2025;
+        this.visitedYears = new Set([2025]);
+        this.energyLevel = 85;
+        this.isTraveling = false;
+    }
+
+    // 时间旅行方法
+    async travelToYear(targetYear) {
+        if (this.isTraveling) return false;
+        
+        // 检查能量
+        if (this.energyLevel < 10) {
+            this.showMessage('能量不足！请等待能量恢复', 'error');
+            return false;
+        }
+
+        this.isTraveling = true;
+        this.showTravelEffect();
+
+        // 模拟时间旅行延迟
+        await new Promise(resolve => setTimeout(resolve, 2000));
+
+        const yearDifference = Math.abs(targetYear - this.currentYear);
+        const energyCost = Math.min(yearDifference * 0.1, 20);
+        
+        this.energyLevel = Math.max(0, this.energyLevel - energyCost);
+        this.currentYear = targetYear;
+        this.visitedYears.add(targetYear);
+
+        this.updateDisplay();
+        this.isTraveling = false;
+
+        this.showMessage(`成功抵达 ${targetYear} 年！`, 'success');
+        return true;
+    }
+
+    // 显示时间旅行特效
+    showTravelEffect() {
+        const effect = document.createElement('div');
+        effect.className = 'time-travel-effect';
+        document.body.appendChild(effect);
+
+        setTimeout(() => {
+            effect.remove();
+        }, 1500);
+    }
+
+    // 更新显示
+    updateDisplay() {
+        document.getElementById('currentYear').textContent = this.currentYear;
+        document.getElementById('portalYear').textContent = this.currentYear;
+        document.getElementById('yearSlider').value = this.currentYear;
+        
+        this.updateEnergyDisplay();
+        this.updateStatistics();
+    }
+
+    // 更新能量显示
+    updateEnergyDisplay() {
+        const energyBar = document.querySelector('.bg-green-500');
+        if (energyBar) {
+            energyBar.style.width = `${this.energyLevel}%`;
+            
+            // 根据能量级别改变颜色
+            if (this.energyLevel < 20) {
+                energyBar.className = 'bg-red-500 h-3 rounded-full';
+            } else if (this.energyLevel < 50) {
+                energyBar.className = 'bg-yellow-500 h-3 rounded-full';
+            } else {
+                energyBar.className = 'bg-green-500 h-3 rounded-full';
+            }
+        }
+    }
+
+    // 更新统计信息
+    updateStatistics() {
+        const visitedCount = document.querySelector('.text-blue-400');
+        if (visitedCount) {
+            visitedCount.textContent = this.visitedYears.size;
+        }
+    }
+
+    // 显示消息
+    showMessage(message, type = 'info') {
+        const messageDiv = document.createElement('div');
+        const bgColor = type === 'error' ? 'bg-red-500' : 
+                         type === 'success' ? 'bg-green-500' : 'bg-blue-500';
+        
+        messageDiv.className = `${bgColor} text-white p-4 rounded-lg mb-4 transition-all duration-300`;
+        messageDiv.textContent = message;
+
+        const main = document.querySelector('main');
+        main.insertBefore(messageDiv, main.firstChild);
+
+        setTimeout(() => {
+            messageDiv.remove();
+        }, 3000);
+    }
+
+    // 获取历史事件建议
+    getHistoricalSuggestions(targetYear) {
+        const suggestions = [];
+        const allEvents = [
+            { year: 1969, event: "阿波罗11号登月", significance: "high" },
+            { year: 1989, event: "万维网诞生", significance: "high" },
+            { year: 2007, event: "第一代iPhone发布", significance: "medium" },
+            { year: 1991, event: "Linux内核发布", significance: "medium" }
+        ];
+
+        return allEvents.filter(event => 
+            Math.abs(event.year - targetYear) <= 50
+        ).sort((a, b) => Math.abs(a.year - targetYear) - Math.abs(b.year - targetYear));
+    }
+}
+
+// 初始化时光机
+const timeMachine = new TimeMachine();
+
+// 事件监听器
+document.addEventListener('DOMContentLoaded', function() {
+    // 时间旅行按钮
+    const travelButtons = document.querySelectorAll('button');
+    travelButtons[2].addEventListener('click', () => {
+        const futureYear = Math.min(2100, timeMachine.currentYear + 10);
+        timeMachine.travelToYear(futureYear);
+    });
+
+    travelButtons[3].addEventListener('click', () => {
+        const pastYear = Math.max(1900, timeMachine.currentYear - 10);
+        timeMachine.travelToYear(pastYear);
+    });
+
+    // 年份滑块
+    const yearSlider = document.getElementById('yearSlider');
+    yearSlider.addEventListener('change', function() {
+        timeMachine.travelToYear(parseInt(this.value));
+    });
+
+    // 能量恢复模拟
+    setInterval(() => {
+        if (timeMachine.energyLevel < 100 && !timeMachine.isTraveling) {
+            timeMachine.energyLevel = Math.min(100, timeMachine.energyLevel + 0.5);
+            timeMachine.updateEnergyDisplay();
+        }
+    }, 1000);
+});
+
+// 键盘快捷键支持
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey) {
+        switch(e.key) {
+            case 'ArrowRight':
+                e.preventDefault();
+                const futureYear = Math.min(2100, timeMachine.currentYear + 1);
+                timeMachine.travelToYear(futureYear);
+                break;
+            case 'ArrowLeft':
+                e.preventDefault();
+                const pastYear = Math.max(1900, timeMachine.currentYear - 1);
+                timeMachine.travelToYear(pastYear);
+                break;
+        }
+    }
+});
+<code_end>
+
+<code_start>
+project_name=时光机网页
+filename=requirements.txt
+title=项目依赖配置
+entrypoint=false
+runnable=false
+project_final_file=true
+>
+# 时光机网页项目依赖
+# 这是一个纯前端项目，通过CDN引入以下资源：
+
+# Tailwind CSS - 实用优先的CSS框架
+# https://tailwindcss.com
+
+# Font Awesome - 图标库  
+# https://fontawesome.com
+
+# 响应式设计确保在以下设备上完美显示：
+# - 桌面端 (>= 1024px)
+# - 平板端 (768px - 1023px)
+# - 移动端 (< 768px)
+<code_end>
+
+这个时光机网页应用具有以下功能和特点：
+1. 交互式时间控制面板，支持滑动选择目标年份
+2. 可视化时间门户显示当前时间坐标
+3. 动态历史时间线，根据选定年份显示相关历史事件
+4. 时间旅行特效动画和能量管理系统
+5. 完整的统计面板显示旅行数据
+6. 响应式设计适配各种设备屏幕
+7. 键盘快捷键支持快速时间导航
+8. 现代化UI设计采用渐变背景和毛玻璃效果
